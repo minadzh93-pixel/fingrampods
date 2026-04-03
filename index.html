@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Накопи на наушники за неделю</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #eef5ff 0%, #dcecff 100%);
+      color: #16345f;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      color: #114a9f;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 18px;
+      color: #355a8d;
+      line-height: 1.5;
+    }
+
+    .hero-box,
+    .progress-box,
+    .game-box,
+    .summary-box {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 22px;
+      box-shadow: 0 8px 20px rgba(17, 74, 159, 0.08);
+    }
+
+    .hero-box {
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .progress-box {
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #114a9f;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 28px;
+      background: #d9e9ff;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(135deg, #0d56c8, #4ea3ff);
+      transition: width 0.35s ease;
+    }
+
+    .game-box {
+      padding: 24px;
+    }
+
+    .day-title {
+      text-align: center;
+      font-size: 28px;
+      color: #114a9f;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .scenario-box {
+      background: #f4f9ff;
+      border: 2px solid #cfe2ff;
+      border-radius: 18px;
+      padding: 18px;
+      font-size: 19px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn,
+    .control-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn {
+      background: white;
+      border: 2px solid #8cbcff;
+      color: #1f3f72;
+      box-shadow: 0 4px 10px rgba(17, 74, 159, 0.08);
+      text-align: left;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(17, 74, 159, 0.12);
+      border-color: #4f97ff;
+    }
+
+    .option-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .selected {
+      background: #e9f3ff;
+      border-color: #0d56c8;
+    }
+
+    .feedback-box {
+      min-height: 88px;
+      background: #f9fcff;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 17px;
+      line-height: 1.55;
+      color: #24456f;
+      border: 1px solid #d9e8fb;
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, #0d56c8, #4ea3ff);
+      color: white;
+      box-shadow: 0 8px 18px rgba(13, 86, 200, 0.25);
+    }
+
+    .control-btn.secondary {
+      background: white;
+      color: #114a9f;
+      border: 2px solid #8cbcff;
+      box-shadow: none;
+    }
+
+    .summary-box {
+      display: none;
+      padding: 24px;
+      margin-top: 18px;
+    }
+
+    .summary-box h2 {
+      text-align: center;
+      color: #114a9f;
+      font-size: 30px;
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .summary-box p {
+      font-size: 18px;
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .history {
+      background: #f5f9ff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      border: 1px solid #d8e7fb;
+    }
+
+    .history-item {
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #55739b;
+      font-size: 14px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .header h1 {
+        font-size: 28px;
+      }
+
+      .scenario-box {
+        font-size: 17px;
+      }
+
+      .day-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Накопи на наушники за неделю</h1>
+      <p>
+        Помоги Артёму принимать разумные решения и понять,
+        как маленькие ежедневные выборы влияют на большую цель.
+      </p>
+    </div>
+
+    <div class="hero-box">
+      Артём хочет купить <strong>наушники за 500 ₽</strong>.  
+      Каждый день ему приходится выбирать: потратить деньги сразу или отложить их на цель.
+      Помоги ему пройти всю неделю и накопить нужную сумму.
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-row">
+        <div id="goalText">Цель: 500 ₽</div>
+        <div id="savedText">Накоплено: 0 ₽</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="game-box" id="gameBox">
+      <div class="day-title" id="dayTitle">День 1</div>
+      <div class="scenario-box" id="scenarioText"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback-box" id="feedbackBox">Выбери одно решение.</div>
+      <div class="controls">
+        <button class="control-btn" id="nextBtn" style="display:none;">Следующий день</button>
+        <button class="control-btn secondary" id="restartBtn">Начать заново</button>
+      </div>
+    </div>
+
+    <div class="summary-box" id="summaryBox">
+      <h2 id="summaryTitle"></h2>
+      <p id="summaryText"></p>
+      <div class="history" id="historyBox"></div>
+      <div class="controls" style="margin-top:16px;">
+        <button class="control-btn" id="restartBtn2">Сыграть ещё раз</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Упражнение по финансовой грамотности: путь к цели начинается с небольших, но регулярных решений.
+    </div>
+  </div>
+
+  <script>
+    const GOAL = 500;
+
+    const days = [
+      {
+        title: "День 1",
+        scenario: "Артёму дали 120 ₽ карманных денег. После школы ему захотелось купить сладость за 60 ₽.",
+        options: [
+          {
+            text: "Купить сладость и отложить только 60 ₽",
+            save: 60,
+            feedback: "Это допустимое решение, но половина суммы сразу ушла на сиюминутное желание. До цели можно дойти, но медленнее."
+          },
+          {
+            text: "Не покупать сладость и отложить все 120 ₽",
+            save: 120,
+            feedback: "Отличное решение. Артём поставил цель выше случайного желания и сразу сделал хороший шаг к покупке наушников."
+          },
+          {
+            text: "Потратить всё и ничего не откладывать",
+            save: 0,
+            feedback: "Так накопить будет трудно. Если тратить всё сразу, цель постоянно будет отодвигаться."
+          }
+        ]
+      },
+      {
+        title: "День 2",
+        scenario: "В магазине Артём увидел красивые стикеры за 80 ₽. Они ему понравились, но он помнит о своей цели.",
+        options: [
+          {
+            text: "Купить стикеры и пока ничего не откладывать",
+            save: 0,
+            feedback: "Стикеры приятны, но не приближают к важной цели. Иногда именно такие мелочи мешают накоплению."
+          },
+          {
+            text: "Отказаться от покупки и отложить 80 ₽",
+            save: 80,
+            feedback: "Хороший выбор. Умение отказаться от необязательной покупки — важный шаг к финансовой цели."
+          },
+          {
+            text: "Попросить ещё денег только ради покупки",
+            save: 0,
+            feedback: "Это не помогает учиться самостоятельности. Финансовая грамотность начинается с умения рассчитывать на имеющиеся деньги."
+          }
+        ]
+      },
+      {
+        title: "День 3",
+        scenario: "За помощь дома Артём получил дополнительно 100 ₽. Нужно решить, как ими распорядиться.",
+        options: [
+          {
+            text: "Все 100 ₽ добавить в накопления",
+            save: 100,
+            feedback: "Очень разумно. Неожиданный доход можно использовать для достижения цели."
+          },
+          {
+            text: "Половину потратить, половину отложить",
+            save: 50,
+            feedback: "Это компромиссное решение. Артём всё же копит, но движется к цели медленнее."
+          },
+          {
+            text: "Сразу всё потратить на мелочи",
+            save: 0,
+            feedback: "Такой выбор приятен в моменте, но почти не помогает в достижении действительно важной покупки."
+          }
+        ]
+      },
+      {
+        title: "День 4",
+        scenario: "Артём забыл дома перекус и потратил 50 ₽ на булочку. У него остались деньги, но план уже немного изменился.",
+        options: [
+          {
+            text: "Отложить всё, что осталось — 70 ₽",
+            save: 70,
+            feedback: "Правильное решение. Даже если случилась незапланированная трата, можно сохранить часть денег для цели."
+          },
+          {
+            text: "Решить, что день всё равно испорчен, и больше ничего не откладывать",
+            save: 0,
+            feedback: "Одна лишняя трата ещё не означает, что от цели нужно отказаться. Важно уметь продолжать."
+          },
+          {
+            text: "Потратить оставшиеся деньги на что-нибудь ещё",
+            save: 0,
+            feedback: "Это пример импульсивного поведения. Так накопление быстро останавливается."
+          }
+        ]
+      },
+      {
+        title: "День 5",
+        scenario: "В магазине Артём увидел скидку 20% на вещь, которая ему нравится, но на самом деле она ему сейчас не очень нужна.",
+        options: [
+          {
+            text: "Купить, потому что это выгодно",
+            save: 0,
+            feedback: "Скидка не делает ненужную покупку действительно нужной. Иногда настоящая экономия — это не покупать лишнее."
+          },
+          {
+            text: "Не покупать и отложить 90 ₽",
+            save: 90,
+            feedback: "Очень хорошее решение. Артём не поддался на красивое предложение и сохранил деньги для своей цели."
+          },
+          {
+            text: "Сомневаться, но всё же отложить решение и деньги",
+            save: 90,
+            feedback: "Тоже разумный подход. Иногда полезно не торопиться и не совершать покупку сразу."
+          }
+        ]
+      },
+      {
+        title: "День 6",
+        scenario: "На карту Артёма пришёл небольшой кэшбэк — 30 ₽. Сумма маленькая, но тоже может пригодиться.",
+        options: [
+          {
+            text: "Сразу потратить кэшбэк на мелочь",
+            save: 0,
+            feedback: "Это возможно, но цель от этого не становится ближе. Даже небольшие суммы играют роль."
+          },
+          {
+            text: "Добавить 30 ₽ к накоплениям",
+            save: 30,
+            feedback: "Отличное решение. Маленькие суммы тоже работают на результат, если использовать их с умом."
+          },
+          {
+            text: "Не обращать внимания на эти деньги",
+            save: 0,
+            feedback: "Финансово грамотный человек замечает даже небольшие возможности для накопления."
+          }
+        ]
+      },
+      {
+        title: "День 7",
+        scenario: "До конца недели у Артёма осталось 110 ₽. Это последний день, и нужно решить, как завершить путь к цели.",
+        options: [
+          {
+            text: "Отложить все 110 ₽",
+            save: 110,
+            feedback: "Очень сильное завершение. Артём сумел сохранить верность цели до конца недели."
+          },
+          {
+            text: "Потратить часть, а 60 ₽ всё же отложить",
+            save: 60,
+            feedback: "Это лучше, чем ничего. Но иногда именно последнее усилие помогает дойти до результата."
+          },
+          {
+            text: "Решить, что начнёт копить со следующей недели",
+            save: 0,
+            feedback: "Откладывание «на потом» часто мешает достичь цели. Важен не идеальный момент, а действие сейчас."
+          }
+        ]
+      }
+    ];
+
+    const dayTitle = document.getElementById("dayTitle");
+    const scenarioText = document.getElementById("scenarioText");
+    const optionsBox = document.getElementById("optionsBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const restartBtn2 = document.getElementById("restartBtn2");
+    const progressBar = document.getElementById("progressBar");
+    const savedText = document.getElementById("savedText");
+    const gameBox = document.getElementById("gameBox");
+    const summaryBox = document.getElementById("summaryBox");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryText = document.getElementById("summaryText");
+    const historyBox = document.getElementById("historyBox");
+
+    let currentDay = 0;
+    let savings = 0;
+    let answered = false;
+    let history = [];
+
+    function updateProgress() {
+      savedText.textContent = `Накоплено: ${savings} ₽`;
+      const percent = Math.min((savings / GOAL) * 100, 100);
+      progressBar.style.width = percent + "%";
+    }
+
+    function renderDay() {
+      answered = false;
+      nextBtn.style.display = "none";
+      feedbackBox.textContent = "Выбери одно решение.";
+      optionsBox.innerHTML = "";
+
+      const day = days[currentDay];
+      dayTitle.textContent = day.title;
+      scenarioText.textContent = day.scenario;
+
+      day.options.forEach((option) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = option.text;
+        btn.addEventListener("click", () => chooseOption(option, btn));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function chooseOption(option, button) {
+      if (answered) return;
+      answered = true;
+
+      savings += option.save;
+      updateProgress();
+
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(btn => btn.disabled = true);
+      button.classList.add("selected");
+
+      feedbackBox.textContent = option.feedback;
+      nextBtn.style.display = "inline-block";
+
+      history.push({
+        day: days[currentDay].title,
+        choice: option.text,
+        saved: option.save
+      });
+    }
+
+    function showSummary() {
+      gameBox.style.display = "none";
+      summaryBox.style.display = "block";
+
+      if (savings >= GOAL) {
+        summaryTitle.textContent = "Цель достигнута!";
+        summaryText.textContent = `Артём накопил ${savings} ₽ и смог собрать нужную сумму на наушники. Это получилось потому, что он принимал обдуманные решения, не поддавался всем случайным желаниям и помнил о своей цели.`;
+      } else if (savings >= 350) {
+        summaryTitle.textContent = "Почти получилось!";
+        summaryText.textContent = `Артём накопил ${savings} ₽. Это хороший результат. Значит, он уже умеет двигаться к цели, но некоторые решения всё ещё мешают ему копить быстрее.`;
+      } else {
+        summaryTitle.textContent = "До цели ещё далеко";
+        summaryText.textContent = `Артём накопил ${savings} ₽. Это значит, что слишком много денег ушло на необязательные траты. Но теперь понятно, какие решения стоит изменить в следующий раз.`;
+      }
+
+      const finalHint = document.createElement("p");
+      finalHint.innerHTML = "<strong>Вывод:</strong> накопление — это не одно большое действие, а привычка и цепочка небольших решений.";
+
+      historyBox.innerHTML = "<strong>Как проходила неделя:</strong><br><br>";
+      history.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `${item.day}: ${item.choice} <strong>(+${item.saved} ₽)</strong>`;
+        historyBox.appendChild(row);
+      });
+      historyBox.appendChild(finalHint);
+    }
+
+    function nextDay() {
+      currentDay++;
+      if (currentDay < days.length) {
+        renderDay();
+      } else {
+        showSummary();
+      }
+    }
+
+    function restartGame() {
+      currentDay = 0;
+      savings = 0;
+      answered = false;
+      history = [];
+      updateProgress();
+      summaryBox.style.display = "none";
+      gameBox.style.display = "block";
+      renderDay();
+    }
+
+    nextBtn.addEventListener("click", nextDay);
+    restartBtn.addEventListener("click", restartGame);
+    if (restartBtn2) {
+      restartBtn2.addEventListener("click", restartGame);
+    }
+
+    updateProgress();
+    renderDay();
+  </script>
+</body>
+</html>
